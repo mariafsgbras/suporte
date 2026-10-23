@@ -192,6 +192,7 @@ export default function RelatorioTempoAtendimento() {
             <option value="open">Abertos</option>
             <option value="in_progress">Em andamento</option>
             <option value="closed">Fechados</option>
+            <option value='cancelled'>Cancelados</option>
           </select>
         </div>
       </div>
@@ -232,7 +233,9 @@ export default function RelatorioTempoAtendimento() {
                     ? 'Em andamento'
                       : item.status === 'open'
                         ? 'Aberto'
-                        : 'Fechado'}
+                          : item.status === 'cancelled'
+                            ? 'Cancelado'
+                            : 'Fechado'}
                 </td>
                 <td className='border border-gray-300 px-4 py-2'>{new Date(item.created_at).toLocaleString()}</td>
                 <td className='border border-gray-300 px-4 py-2'>

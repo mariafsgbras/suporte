@@ -1,12 +1,24 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { getServerSession } from "next-auth";
+import { authOptions } from '@/lib/auth';
 
 export async function GET(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json({ message: 'Não autenticado' }, { status: 401 });
+  }
+
   const { id } = await context.params;
   const empresaId = Number(id);
+
+  const role = session.user.role;
+    if (role === 'cliente' && session.user.empresa_id !== empresaId) {
+      return NextResponse.json({ message: 'Sem permissão' }, { status: 403 });
+  }
 
   if (Number.isNaN(empresaId)) {
     return NextResponse.json(
@@ -51,6 +63,14 @@ export async function PUT(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return NextResponse.json({ message: 'Não autenticado' }, { status: 401 });
+  }
+  if (!['admin', 'atendente'].includes(session.user.role ?? '')) {
+    return NextResponse.json({ message: 'Sem permissão' }, { status: 403 });
+  }
+
   const { id } = await context.params;
   const empresaId = Number(id);
 

@@ -7,7 +7,7 @@ import { TicketsFilters } from "@/components/TicketsFilters";
 import { TicketsTable } from "@/components/TicketsTable";
 import { useSession } from "next-auth/react";
 
-export type TicketStatus = "open" | "closed" | "in_progress";
+export type TicketStatus = "open" | "closed" | "in_progress" | 'cancelled';
 
 export type Ticket = {
   id: number;
@@ -126,6 +126,7 @@ export default function ChamadosPage() {
     open: "chamado aberto",
     in_progress: "chamado em andamento",
     closed: "chamado fechado",
+    cancelled: "chamado cancelado"
   };
 
   const statusLabelMapPlural: Record<"all" | TicketStatus, string> = {
@@ -133,6 +134,7 @@ export default function ChamadosPage() {
     open: "chamados abertos",
     in_progress: "chamados em andamento",
     closed: "chamados fechados",
+    cancelled: 'chamados cancelados'
   };
 
   function countLabel() {

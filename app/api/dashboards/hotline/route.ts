@@ -15,7 +15,7 @@ export async function GET() {
         COUNT(*) AS total
     FROM chamados
     WHERE created_at >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 12 MONTH)
-        AND prioridade = '1'
+        AND prioridade = '1' AND status <> 'cancelled'
     GROUP BY mes
     ORDER BY mes
   `);

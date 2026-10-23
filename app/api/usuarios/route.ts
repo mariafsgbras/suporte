@@ -19,6 +19,8 @@ export async function GET(req: NextRequest) {
   const limit = Number(searchParams.get('limit') ?? 20);
   const search = searchParams.get('search');
 
+  const empresaId = searchParams.get('empresa_id');
+
   const offset = (page - 1) * limit;
 
   let baseQuery = `
@@ -28,6 +30,11 @@ export async function GET(req: NextRequest) {
   const whereClauses: string[] = [];
   const params: any[] = [];
 
+  if (empresaId) {
+    whereClauses.push('u.empresa_id = ?');
+    params.push(Number(empresaId));
+  }
+  
   if (search && search.trim() !=='') {
     whereClauses.push(`
       (

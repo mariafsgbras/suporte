@@ -30,6 +30,11 @@ export default function FormsPage() {
       descricao: 'Lista de atendimentos Hot-line',
       rota: '/relatorios/hot-line'
     },
+    {
+      titulo: 'Relatório de Chamados Cancelados',
+      descricao: 'Lista de chamados cancelados e motivos',
+      rota: '/relatorios/cancelados'
+    },
   ]
 
   const [loading, setLoading] = useState(false);

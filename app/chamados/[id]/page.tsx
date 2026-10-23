@@ -11,9 +11,10 @@ import { Toast } from '@/components/Toast';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { WarningModal } from '@/components/WarningModal';
 import { MdPriorityHigh } from 'react-icons/md';
+import { CancelModal } from '@/components/CancelModal';
 import { MdWarningAmber, MdWhatsapp } from "react-icons/md";
 
-type TicketStatus = 'open' | 'in_progress' | 'closed';
+type TicketStatus = 'open' | 'in_progress' | 'closed' | 'cancelled';
 
 type Ticket = {
   id: number;
@@ -34,6 +35,7 @@ type Ticket = {
   responsavel_id: number;
   classificacao_id: number;
   prioridade: string;
+  motivo_cancelamento?: string | null;
 };
 
 type Comment = {
@@ -96,6 +98,7 @@ export default function ChamadoPage() {
   const [assuming, setAssuming] = useState(false);
   const [closing, setClosing] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   const [showCommentBox, setShowCommentBox] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -103,9 +106,11 @@ export default function ChamadoPage() {
   const [showWarningModal, setShowWarningModal] = useState(false);
   
   const [showCloseModal, setShowCloseModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [editToast, setEditToast] = useState(false);
   const [copyToast, setCopyToast] = useState(false);
+  const [cancelToast, setCancelToast] = useState(false);
   const [showTypeMessage, setShowTypeMessage] = useState(false);
 
   const temPrioridade = ticket?.prioridade === '1';
@@ -241,6 +246,10 @@ export default function ChamadoPage() {
     setShowCloseModal(true);
   }
 
+  function handleCancelOrderMessage() {
+    setShowCancelModal(true);
+  }
+
   async function handleConfirmClose() {
     if (!session || isCliente) return;
     if(comments.length === 0) {
@@ -273,6 +282,33 @@ export default function ChamadoPage() {
       alert('Erro ao encerrar chamado');
     } finally {
       setClosing(false);
+    }
+  }
+
+  async function handleCancelOrder(motivo: string) {
+    if (!session || isCliente) return;
+
+    try {
+      setCancelling(true);
+
+      const res = await fetch(`/api/chamados/${id}/cancelar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ motivo }),
+      });
+
+      if (!res.ok) throw new Error();
+
+      const updated = await res.json();
+      setTicket(updated);
+
+      setShowCancelModal(false);
+      setCancelToast(true);
+      setTimeout(() => setCancelToast(false), 3000);
+    } catch {
+      alert('Erro ao cancelar chamado');
+    } finally {
+      setCancelling(false);
     }
   }
 
@@ -383,6 +419,8 @@ export default function ChamadoPage() {
               canEdit={!isCliente}
               editing={editing}
               onCancel={handleCancel}
+              onCancelOrder={handleCancelOrderMessage}
+              cancelling={cancelling}
             />  
           )}
         </div>
@@ -473,6 +511,12 @@ export default function ChamadoPage() {
           >
             {ticket.description}
           </p>
+          {ticket.status === 'cancelled' && (
+            <div>
+              <h3 className='font-semibold mb-2 text-gray-700'>Motivo do Cancelamento</h3>
+              <p className='text-gray-700 text-sm pb-4'>{ticket.motivo_cancelamento ?? '-'}</p>
+            </div>
+          )}
           {hasActions && ticket.status === 'open' && (
             <div>  
               <h3 className="font-semibold mb-2 text-gray-700">Tipo de Atendimento
@@ -535,7 +579,7 @@ export default function ChamadoPage() {
             <div className="flex itens-center justify-between">
               <h3 className="font-semibold mb-2 text-gray-700">Comentários</h3>
             
-              {ticket.status !== 'closed' && hasActions && (
+              {!['closed', 'cancelled'].includes(ticket.status) && hasActions && (
                 <button 
                   onClick={() => setShowCommentBox(true)}
                   className="bg-green-600 mt-3 text-sm text-white-700 font-medium rounded px-3 py-1"
@@ -547,7 +591,7 @@ export default function ChamadoPage() {
             
             {comments.length === 0 ? (
               <p className="text-sm text-gray-500 pt-4">
-                Nenhum comentário ainda.
+                Nenhum comentário.
               </p>
             ) : (
               <div className="space-y-3">
@@ -613,6 +657,19 @@ export default function ChamadoPage() {
         message={`O chamado ${ticket.id} foi encerrado com sucesso.`}
       />
 
+      <CancelModal
+        open={showCancelModal}
+        title={`Cancelar chamado ${ticket.id}`}
+        loading={cancelling}        
+        onConfirm={handleCancelOrder}
+        onCancel={() => setShowCancelModal(false)}
+      />
+
+      <Toast
+        show={cancelToast}
+        message={`O chamado ${ticket.id} foi cancelado.`}
+      />
+
       <WarningModal
         open={showWarningModal}
         title="Aviso"
@@ -647,12 +704,14 @@ export function StatusBadge({ status }: { status: TicketStatus }) {
     open: 'border-red-500 text-red-600',
     in_progress: 'border-yellow-500 text-yellow-600',
     closed: 'border-green-500 text-green-600',
+    cancelled: 'border-gray-500 text-gray-600'
   };
 
   const label = {
     open: 'Aberto',
     in_progress: 'Em andamento',
     closed: 'Fechado',
+    cancelled: 'Cancelado'
   };
 
   return (

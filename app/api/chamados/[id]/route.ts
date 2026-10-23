@@ -30,12 +30,15 @@ export async function GET(
     `
     SELECT
       c.id,
+      c.produto_id,
+      c.responsavel_id,
+      c.classificacao_id,
+      c.motivo_cancelamento,
       e.nome AS company,
       e.cnpj AS cnpj,
       s.nome AS requester,
       s.email AS requester_email,
       s.telefone AS requester_phone,
-      c.responsavel_id,
       r.nome AS responsible,
       p.nome AS product,
       c.descricao AS description,

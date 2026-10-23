@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
       SELECT u.nome AS responsavel, COUNT(*) AS quantidade
       FROM chamados c
       LEFT JOIN usuarios u ON u.id = c.responsavel_id
-      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ? and u.id <> 9
+      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ? and u.id <> 9 and c.status <> 'cancelled'
       GROUP BY u.nome
       ORDER BY quantidade DESC
       `,
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       SELECT p.nome AS produto, COUNT(*) AS quantidade
       FROM chamados c
       LEFT JOIN produtos p ON p.id = c.produto_id
-      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ?
+      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ? and c.status <> 'cancelled'
       GROUP BY p.nome
       ORDER BY quantidade DESC
       `,
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       SELECT t.tipo AS tipo, COUNT(*) AS quantidade
       FROM chamados c
       LEFT JOIN classificacao t ON t.id = c.classificacao_id
-      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ?
+      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ? and c.status <> 'cancelled'
       GROUP BY tipo
       ORDER BY quantidade DESC
       `,
@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
         )) AS tempo_total_medio
 
       FROM chamados c
-      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ?
+      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ? and c.status <> 'cancelled'
       `,
       [month]
     );
@@ -91,13 +91,24 @@ export async function GET(req: NextRequest) {
       [month]
     );
 
+    const [[qtde_cancelados]]: any = await db.query(
+      `
+      SELECT 
+        COUNT(*) as qtde_cancelados
+      FROM chamados c
+      WHERE DATE_FORMAT(c.created_at, '%Y-%m') = ? AND c.status = 'cancelled'
+      `,
+      [month]
+    );
+
     return NextResponse.json({
       porResponsavel,
       porProduto,
       tipo,
       tempos,
       qtde_abertos: qtde_abertos.qtde_abertos,
-      qtde_fechados: qtde_fechados.qtde_fechados
+      qtde_fechados: qtde_fechados.qtde_fechados,
+      qtde_cancelados: qtde_cancelados.qtde_cancelados
     });
 
   } catch (error) {

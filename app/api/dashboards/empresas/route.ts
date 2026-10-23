@@ -8,7 +8,7 @@ export async function GET() {
       COUNT(*) AS total
     FROM chamados c 
     LEFT JOIN empresas e ON e.id = c.empresa_id
-    WHERE e.nome IS NOT NULL and e.nome <> '' and e.id <> 357
+    WHERE e.nome IS NOT NULL and e.nome <> '' and e.id <> 357 AND c.status <> 'cancelled'
     GROUP BY c.empresa_id 
     ORDER BY total DESC
     LIMIT 10

@@ -1,7 +1,7 @@
 'use client';
 
 type Props = {
-  status: "open" | "in_progress" | "closed";
+  status: "open" | "in_progress" | "closed" | 'cancelled';
   onAssume: () => void;
   onClose: () => void;
   onAddComment: () => void;
@@ -11,6 +11,8 @@ type Props = {
   canEdit?: boolean;
   editing?: boolean;
   onCancel?: () => void;
+  onCancelOrder: () => void;
+  cancelling?: boolean;
 };
 
 export function TicketActions({
@@ -23,9 +25,11 @@ export function TicketActions({
   onEdit,
   canEdit,
   editing,
-  onCancel
+  onCancel,
+  onCancelOrder,
+  cancelling,
 }: Props) {
-  if (status === "closed") return null;
+  if (status === "closed" || status === 'cancelled') return null;
 
   return (
     <div className="flex gap-2">
@@ -64,12 +68,24 @@ export function TicketActions({
       {status === "in_progress" && (
         <>
           <button
+            onClick={onCancelOrder}
+            disabled={cancelling || closing || editing}
+            className={`px-4 py-2 rounded
+              ${cancelling || closing || editing
+                ? 'border border-gray-400 text-gray-400 cursor-not-allowed'
+                : 'border text-red-600'
+              }
+            `}
+          >
+            {cancelling ? 'Cancelando...' : 'Cancelar chamado'}
+          </button>
+          <button
             onClick={onClose}
             disabled={closing || editing}
             className={`px-4 py-2 rounded
               ${closing || editing
                 ? 'border border-gray-400 text-gray-400 cursor-not-allowed'
-                : 'border border-red-500 text-red-600'
+                : 'bg-red-600 text-white-600'
               }
             `}
           >

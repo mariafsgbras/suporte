@@ -48,6 +48,11 @@ export function TicketsFilters({
           active={statusFilter === "closed"}
           onClick={() => onStatusChange("closed")}
         />
+        <FilterButton
+          label="Cancelados"
+          active={statusFilter === 'cancelled'}
+          onClick={() => onStatusChange('cancelled')}
+        />
       </div>
     </div>
   );

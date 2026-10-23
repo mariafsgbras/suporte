@@ -15,6 +15,7 @@ const statusMap: Record<
   open: { label: "Aberto", color: "text-red-600" },
   in_progress: { label: "Em andamento", color: "text-yellow-600" },
   closed: { label: "Fechado", color: "text-green-600" },
+  cancelled: { label: "Cancelado", color: "text-gray-600" }
 };
 
 function formatDateTime(dateString?: string | null) {

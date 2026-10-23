@@ -29,6 +29,7 @@ export default function RelatorioTempoAtendimento() {
     tempos: {},
     qtde_abertos: 0,
     qtde_fechados: 0,
+    qtde_cancelados: 0,
     tipo: [],
   });
 
@@ -123,8 +124,9 @@ export default function RelatorioTempoAtendimento() {
         <div className='flex flex-col w-full'>
           <h1 className='text-l font-semibold text-gray-600 mb-2 mt-6'>Quantidade total de chamados do período</h1>
           <div className='h-80 w-full border rounded p-4 flex gap-3 items-center justify-center'>
-            <StatCard label="Abertos" value={dados.qtde_abertos} color='text-green-600'/>
-            <StatCard label="Fechados" value={dados.qtde_fechados} color='text-red-600'/>
+            <StatCard label="Abertos" value={dados.qtde_abertos} color='text-red-600'/>
+            <StatCard label="Fechados" value={dados.qtde_fechados} color='text-green-600'/>
+            <StatCard label="Cancelados" value={dados.qtde_cancelados} color='text-gray-600' />
           </div>
         </div>
         

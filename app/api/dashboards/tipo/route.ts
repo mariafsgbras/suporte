@@ -8,7 +8,7 @@ export async function GET() {
         COUNT(*) AS total
     FROM chamados c
     LEFT JOIN classificacao t ON t.id = c.classificacao_id
-    WHERE tipo <> 'NULL'
+    WHERE tipo <> 'NULL' AND status <> 'cancelled'
     GROUP BY tipo
     ORDER BY tipo ASC
   `);

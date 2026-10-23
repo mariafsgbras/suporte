@@ -7,7 +7,8 @@ export async function GET() {
         p.nome AS produto,
         COUNT(*) AS total
     FROM chamados c
-    LEFT JOIN produtos p ON p.id = c.produto_id 
+    LEFT JOIN produtos p ON p.id = c.produto_id
+    WHERE c.status <> 'cancelled'
     GROUP BY produto_id
     ORDER BY produto ASC
   `);

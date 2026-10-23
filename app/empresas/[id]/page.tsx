@@ -23,6 +23,22 @@ type Empresa = {
   prioridade_ativa: boolean;
 };
 
+export type UserActive = 1 | 0;
+
+interface User {
+  id: number;
+  nome: string;
+  ativo: UserActive;
+};
+
+const statusMap: Record<
+  UserActive,
+  { label: string; color: string }
+> = {
+  0: { label: "Inativo", color: "text-red-600" },
+  1: { label: "Ativo", color: "text-green-600" },
+};
+
 export default function EmpresaPage() {
   const { data: session } = useSession();
   const podeEditar = ['admin', 'atendente'].includes(session?.user?.role ?? '');
@@ -37,12 +53,15 @@ export default function EmpresaPage() {
   const [prioridade, setPrioridade] = useState<Hotline>('0');
   const [dataInicio, setDataInicio] = useState('');
   const [dataFim, setDataFim] = useState('');
+  const [users, setUsers] = useState<User[]>([]);
+  const [total, setTotal] = useState(0);
 
   const temPrioridade = Boolean(empresa?.prioridade_ativa);
 
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   async function fetchEmpresa() {
@@ -67,9 +86,24 @@ export default function EmpresaPage() {
     }
   }
 
+  async function fetchUsers() {
+    try {
+      const res = await fetch(`/api/usuarios?empresa_id=${id}&limit=100`);
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setUsers(data.data);
+      setTotal(data.total);
+    } catch {
+      toast.error('Erro ao carregar usuários vinculados');
+    } finally {
+      setLoadingUsers(false);
+    }
+  }
+
   useEffect(() => {
     if (!id) return;
     fetchEmpresa();
+    fetchUsers();
   }, [id]);
 
   if (loading) {
@@ -180,14 +214,50 @@ export default function EmpresaPage() {
       </div>
       
       {!editing && (
-        <div className="grid grid-cols-2 gap-4 bg-white p-4 rounded border mb-4">
-          <Info label="Nome" value={empresa.name} />
-          <Info label="Hot-line" value={statusHotline(empresa)} />
-          <Info label="CNPJ" value={empresa.cnpj} />
-          <Info label="Data Início Hot-line" value={formatDate(empresa.data_inicio_prioridade) || '-'} />
-          <Info label="Cadastrada em" value={formatDateTime(empresa.created_at)} />
-          <Info label="Data Fim Hot-line" value={formatDate(empresa.data_fim_prioridade) || (empresa.prioridade === '1' ? 'Indeterminado' : '-')} />
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-4 bg-white p-4 rounded border mb-4">
+            <Info label="Nome" value={empresa.name} />
+            <Info label="Hot-line" value={statusHotline(empresa)} />
+            <Info label="CNPJ" value={empresa.cnpj} />
+            <Info label="Data Início Hot-line" value={formatDate(empresa.data_inicio_prioridade) || '-'} />
+            <Info label="Cadastrada em" value={formatDateTime(empresa.created_at)} />
+            <Info label="Data Fim Hot-line" value={formatDate(empresa.data_fim_prioridade) || (empresa.prioridade === '1' ? 'Indeterminado' : '-')} />
+          </div>
+          <p className='text-xl font-semibold text-gray-700 pb-4'>Usuários vinculados</p>
+          <div className="overflow-x-auto border rounded">
+            <table className="w-full table-fixed border-collapse">
+              <thead>
+                <tr className="bg-gray-100 text-gray-600 text-left h-12">
+                  <th className="px-4 w-10">ID</th>
+                  <th className="px-4 w-74">Usuário</th>
+                  <th className="px-4 w-32">Ativo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {!loadingUsers && users.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="h-12 px-4 text-center text-gray-400">
+                      Nenhum usuário vinculado
+                    </td>
+                  </tr>
+                )}
+                {users.map((user) => (
+                  <tr
+                    key={user.id}
+                    onClick={() => router.push(`/usuarios/${user.id}`)}
+                    className="h-12 cursor-pointer hover:bg-gray-100 text-gray-400 bg-gray-50"
+                  >
+                    <td className="px-4 whitespace-nowrap truncate max-w-[160px]">{user.id}</td>
+                    <td className="px-4 whitespace-nowrap truncate max-w-[160px]">{user.nome}</td>
+                    <td className={`px-4 whitespace-nowrap font-medium ${statusMap[user.ativo].color}`}>
+                      {statusMap[user.ativo].label}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>  
+        </>
       )}
         {editing && podeEditar && (
           <div className="grid grid-cols-2 gap-4 bg-white p-4 rounded border mb-4">

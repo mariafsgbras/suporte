@@ -21,6 +21,7 @@ type TicketsData = {
   openTickets: number;
   closedTickets: number;
   inProgressTickets: number;
+  cancelledTickets: number;
 }
 
 type ResponsibleData = {
@@ -142,6 +143,7 @@ export default function DashboardsPage() {
         <StatCard label="Abertos" value={ticketDashboard.openTickets} color="text-red-600" />
         <StatCard label="Em andamento" value={ticketDashboard.inProgressTickets} color="text-yellow-600" />
         <StatCard label="Fechados" value={ticketDashboard.closedTickets} color="text-green-600" />
+        <StatCard label="Cancelados" value={ticketDashboard.cancelledTickets} color="text-gray-600" />
       </div>
 
       <div className="flex w-full gap-6">
