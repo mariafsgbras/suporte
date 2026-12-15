@@ -1,8 +1,8 @@
 'use client';
 
-import { Layout } from "@/components/Layout";
-import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { Layout } from '@/components/Layout';
+import { useSession } from 'next-auth/react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function NovoChamadoPage() {
@@ -31,7 +31,7 @@ export default function NovoChamadoPage() {
     router.push('/login');
     return null;
   }
-  
+
   const user = session.user;
 
   async function handleSubmit() {
@@ -44,7 +44,7 @@ export default function NovoChamadoPage() {
         body: JSON.stringify({
           product,
           description,
-          priority
+          priority,
         }),
       });
 
@@ -54,7 +54,6 @@ export default function NovoChamadoPage() {
 
       const data = await res.json();
       setSuccesId(data.id);
-
     } catch {
       alert('Não foi possível abrir o chamado');
     } finally {
@@ -66,18 +65,17 @@ export default function NovoChamadoPage() {
     return (
       <Layout>
         <div className="max-w-lg bg-green-50 border border-green-200 p-6 rounded">
-          <h2 className="text-lg font-semibold text-green-700 mb-2">
-            Chamado aberto com sucesso!
-          </h2>
+          <h2 className="text-lg font-semibold text-green-700 mb-2">Chamado aberto com sucesso!</h2>
 
           <p className="text-sm text-gray-700 mb-4">
-            O chamado <strong>{successId}</strong> foi aberto e em breve
-            um de nossos atendentes entrará em contato pelo WhatsApp.
+            O chamado <strong>{successId}</strong> foi aberto e em breve um de nossos atendentes
+            entrará em contato pelo WhatsApp.
           </p>
 
           <p className="text-sm text-gray-700">
-            <strong>Horário de Funcionamento:</strong><br></br>
-            Segunda à quinta: 07h às 17h<br></br>
+            <strong>Horário de Funcionamento:</strong>
+            <br></br>
+            Segunda à quinta: 07:30 às 17h<br></br>
             Sexta-feira: 07h às 16h
           </p>
 
@@ -98,12 +96,10 @@ export default function NovoChamadoPage() {
 
   return (
     <Layout>
-      <h1 className="text-xl font-semibold text-gray-800 mb-2">
-        Novo Chamado
-      </h1>
+      <h1 className="text-xl font-semibold text-gray-800 mb-2">Novo Chamado</h1>
 
       <div className="grid grid-cols-2 gap-4 bg-white p-4 rounded border text-gray-400 mb-5">
-        <Info label="Solicitante" value={user.name ?? ''}/>
+        <Info label="Solicitante" value={user.name ?? ''} />
         <Info label="Empresa" value={user.empresa_nome ?? ''} />
         <Info label="Email" value={user.email ?? ''} />
         <Info label="Telefone" value={user.phone ?? ''} />
@@ -122,6 +118,7 @@ export default function NovoChamadoPage() {
           <option value="1">Leitor RFID</option>
           <option value="4">Mão Amiga</option>
           <option value="12">NC-150</option>
+          <option value="13">Rotograma</option>
           <option value="6">Sensor de Fadiga - SF04A</option>
           <option value="9">Sensor de Temperatura</option>
           <option value="8">SW101</option>
@@ -139,9 +136,9 @@ export default function NovoChamadoPage() {
         />
 
         {temPrioridade && (
-          <div 
+          <div
             className="flex items-center gap-2"
-            title="Marque esta opção se sua solicitação é urgente" 
+            title="Marque esta opção se sua solicitação é urgente"
           >
             <label className="text-sm text-gray-700 flex items-center gap-1 cursor-pointer">
               <input
@@ -157,10 +154,7 @@ export default function NovoChamadoPage() {
       </div>
 
       <div className="flex gap-3 text-gray-600">
-        <button
-          onClick={() => router.back()}
-          className="px-4 py-2 border rounded"
-        >
+        <button onClick={() => router.back()} className="px-4 py-2 border rounded">
           Cancelar
         </button>
 

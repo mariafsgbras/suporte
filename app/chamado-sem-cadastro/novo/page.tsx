@@ -1,19 +1,19 @@
 'use client';
 
-import { Layout } from "@/components/Layout";
-import { useSession } from "next-auth/react";
-import { useState, useEffect } from "react";
+import { Layout } from '@/components/Layout';
+import { useSession } from 'next-auth/react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { IMaskInput } from "react-imask";
+import { IMaskInput } from 'react-imask';
 
 export default function NovoChamadoSemCadastroPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
 
   const [nome, setNome] = useState('');
-  const [email, setEmail] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [cnpj, setCnpj] = useState("");
+  const [email, setEmail] = useState('');
+  const [telefone, setTelefone] = useState('');
+  const [cnpj, setCnpj] = useState('');
   const [empresa, setEmpresa] = useState<any>(null);
   const [nomeEmpresa, setNomeEmpresa] = useState('');
   const [product, setProduct] = useState<string>('');
@@ -27,9 +27,9 @@ export default function NovoChamadoSemCadastroPage() {
     if (!cnpj) return;
 
     if (!isValidCnpj(cnpj)) {
-        setEmpresa(null);
-        setVerificado(false);
-        return;
+      setEmpresa(null);
+      setVerificado(false);
+      return;
     }
 
     setError('');
@@ -74,13 +74,13 @@ export default function NovoChamadoSemCadastroPage() {
     return true;
   }
 
-  async function checkCnpj(){
-    if(!cnpj) return;
+  async function checkCnpj() {
+    if (!cnpj) return;
 
     setLoading(true);
     setError('');
 
-    try{
+    try {
       const res = await fetch(`/api/cadastro/empresa?cnpj=${cnpj}`);
       const data = await res.json();
 
@@ -90,18 +90,17 @@ export default function NovoChamadoSemCadastroPage() {
         return;
       }
 
-      if(data.existe){
+      if (data.existe) {
         setEmpresa(data.empresa);
-      }else{
+      } else {
         setEmpresa(null);
       }
 
       setVerificado(true);
-
-    }catch (err){
-      setError('Erro de conexão com o servidor')
+    } catch (err) {
+      setError('Erro de conexão com o servidor');
       setVerificado(true);
-    }finally {
+    } finally {
       setLoading(false);
     }
   }
@@ -111,8 +110,8 @@ export default function NovoChamadoSemCadastroPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-      nome: nomeEmpresa,
-      cnpj,
+        nome: nomeEmpresa,
+        cnpj,
       }),
     });
 
@@ -121,7 +120,7 @@ export default function NovoChamadoSemCadastroPage() {
     if (!res.ok) {
       throw new Error(data.message || 'Erro ao criar empresa');
     }
-    
+
     return data.empresa_id;
   }
 
@@ -136,7 +135,7 @@ export default function NovoChamadoSemCadastroPage() {
     try {
       setLoading(true);
 
-      const empresaId = empresa?.id ?? await handleRegisterCompany();
+      const empresaId = empresa?.id ?? (await handleRegisterCompany());
 
       const res = await fetch('/api/chamado-sem-cadastro/novo', {
         method: 'POST',
@@ -157,7 +156,7 @@ export default function NovoChamadoSemCadastroPage() {
 
       const data = await res.json();
       setSuccesId(data.id);
-    } catch (err){
+    } catch (err) {
       console.log(err);
       alert('Não foi possível abrir o chamado');
     } finally {
@@ -169,23 +168,24 @@ export default function NovoChamadoSemCadastroPage() {
 
   if (successId) {
     return (
-      <div className='min-h-screen bg-[#efefef]'>
-        <header className='h-14 bg-[#3f7a49] flex items-center px-6 text-white font-semibold mb-10'>
+      <div className="min-h-screen bg-[#efefef]">
+        <header className="h-14 bg-[#3f7a49] flex items-center px-6 text-white font-semibold mb-10">
           SGBras Suporte
         </header>
-        <div className='flex justify-center items-center h-200'>
+        <div className="flex justify-center items-center h-200">
           <div className="max-w-lg bg-[#3f7a49] border border-green-200 p-6 rounded items-center">
             <h2 className="text-lg font-semibold text-[#3f7a49]-700 mb-2">
               Chamado aberto com sucesso!
             </h2>
 
             <p className="text-sm text-[#3f7a49]-400 mb-4">
-              O chamado <strong>{successId}</strong> foi aberto e em breve
-              um de nossos atendentes entrará em contato pelo WhatsApp.
+              O chamado <strong>{successId}</strong> foi aberto e em breve um de nossos atendentes
+              entrará em contato pelo WhatsApp.
             </p>
             <p className="text-sm text-[#3f7a49]-500 mb-4">
-              <strong>Horário de Funcionamento:</strong><br></br>
-              Segunda à quinta: 07h às 17h<br></br>
+              <strong>Horário de Funcionamento:</strong>
+              <br></br>
+              Segunda à quinta: 07:30 às 17h<br></br>
               Sexta-feira: 07h às 16h
             </p>
             <p className="text-sm text-gray-700">
@@ -213,81 +213,78 @@ export default function NovoChamadoSemCadastroPage() {
       </header>
 
       <div className="px-6 p-6">
-        <h1 className="text-xl font-semibold text-gray-800 mb-4">
-          Novo Chamado
-        </h1>
+        <h1 className="text-xl font-semibold text-gray-800 mb-4">Novo Chamado</h1>
 
-        <div className='px-6 p-6 flex justify-center'>
+        <div className="px-6 p-6 flex justify-center">
           <div className="max-w-lg w-full">
             <label className="text-sm font-semibold text-gray-600 justify mb-1">
-                CNPJ
-                <span className='text-red-500'> *</span>
+              CNPJ
+              <span className="text-red-500"> *</span>
             </label>
             <IMaskInput
-                mask='00.000.000/0000-00'
-                value={cnpj}
-                onAccept={(value) => {
-                    setCnpj(value);
-                    setVerificado(false);
-                    setError('');
-                }}
-                className=
-                  {`w-full rounded border text-gray-500 px-3 py-2 mb-2 ${
-                    error ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                required
+              mask="00.000.000/0000-00"
+              value={cnpj}
+              onAccept={(value) => {
+                setCnpj(value);
+                setVerificado(false);
+                setError('');
+              }}
+              className={`w-full rounded border text-gray-500 px-3 py-2 mb-2 ${
+                error ? 'border-red-300' : 'border-gray-300'
+              }`}
+              required
             />
-            {cnpj && !isValidCnpj(cnpj) && (
-              <p className="text-xs text-red-500">
-                CNPJ inválido
-              </p>
-            )}
+            {cnpj && !isValidCnpj(cnpj) && <p className="text-xs text-red-500">CNPJ inválido</p>}
 
-            {error && (
-              <p className="text-xs text-red-500">
-                {error}
-              </p>
-            )}
+            {error && <p className="text-xs text-red-500">{error}</p>}
 
-            {verificado && !empresa && cnpj &&(
+            {verificado && !empresa && cnpj && (
               <div className="max-w-lg w-full">
                 <label className="text-sm font-semibold text-gray-600 justify mb-1">
-                    Nome da empresa
-                    <span className='text-red-500'> *</span>
+                  Nome da empresa
+                  <span className="text-red-500"> *</span>
                 </label>
                 <input
                   type="text"
                   value={nomeEmpresa}
-                  onChange={e => setNomeEmpresa(e.target.value)}
+                  onChange={(e) => setNomeEmpresa(e.target.value)}
                   className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2"
                 />
                 <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Nome completo<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Nome completo<span className="text-red-500"> *</span>
+                  </label>
                   <input
                     type="text"
                     value={nome}
-                    onChange={e => setNome(e.target.value)}
+                    onChange={(e) => setNome(e.target.value)}
                     className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2"
                     required
                   />
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Email<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Email<span className="text-red-500"> *</span>
+                  </label>
                   <input
                     type="email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2"
                     required
                   />
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Telefone<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Telefone<span className="text-red-500"> *</span>
+                  </label>
                   <IMaskInput
-                    mask='(00)00000-0000'
+                    mask="(00)00000-0000"
                     value={telefone}
                     onAccept={(value) => setTelefone(value)}
-                    className='w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2'
+                    className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2"
                     required
                   />
 
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Produto<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Produto<span className="text-red-500"> *</span>
+                  </label>
                   <select
                     value={product}
                     onChange={(e) => setProduct(e.target.value)}
@@ -300,6 +297,7 @@ export default function NovoChamadoSemCadastroPage() {
                     <option value="1">Leitor RFID</option>
                     <option value="4">Mão Amiga</option>
                     <option value="12">NC-150</option>
+                    <option value="13">Rotograma</option>
                     <option value="6">Sensor de Fadiga - SF04A</option>
                     <option value="9">Sensor de Temperatura</option>
                     <option value="8">SW101</option>
@@ -308,7 +306,9 @@ export default function NovoChamadoSemCadastroPage() {
                     <option value="11">Outro</option>
                   </select>
 
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Solicitação<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Solicitação<span className="text-red-500"> *</span>
+                  </label>
                   <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -318,16 +318,21 @@ export default function NovoChamadoSemCadastroPage() {
                   />
 
                   <div className="flex gap-3 text-gray-600">
-                    <button
-                      onClick={() => router.back()}
-                      className="px-4 py-2 border rounded"
-                    >
+                    <button onClick={() => router.back()} className="px-4 py-2 border rounded">
                       Cancelar
                     </button>
 
                     <button
-                      type='submit'
-                      disabled={loading || !product || !description || !nome || !email || !telefone || !empresaValida}
+                      type="submit"
+                      disabled={
+                        loading ||
+                        !product ||
+                        !description ||
+                        !nome ||
+                        !email ||
+                        !telefone ||
+                        !empresaValida
+                      }
                       className="px-4 py-2 bg-green-600 text-white rounded disabled:opacity-50"
                     >
                       {loading ? 'Abrindo...' : 'Abrir chamado'}
@@ -340,38 +345,46 @@ export default function NovoChamadoSemCadastroPage() {
             {empresa && (
               <div className="max-w-lg w-full">
                 <label className="text-sm font-semibold text-gray-400 justify mb-1">
-                    Nome da empresa
+                  Nome da empresa
                 </label>
                 <p className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2">
                   {empresa.nome}
                 </p>
                 <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Nome completo<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Nome completo<span className="text-red-500"> *</span>
+                  </label>
                   <input
                     type="text"
                     value={nome}
-                    onChange={e => setNome(e.target.value)}
+                    onChange={(e) => setNome(e.target.value)}
                     className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2"
                     required
                   />
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Email<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Email<span className="text-red-500"> *</span>
+                  </label>
                   <input
                     type="email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2"
                     required
                   />
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Telefone<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Telefone<span className="text-red-500"> *</span>
+                  </label>
                   <IMaskInput
-                    mask='(00)00000-0000'
+                    mask="(00)00000-0000"
                     value={telefone}
                     onAccept={(value) => setTelefone(value)}
-                    className='w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2'
+                    className="w-full rounded border border-gray-300 text-gray-500 px-3 py-2 mb-2"
                     required
                   />
 
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Produto<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Produto<span className="text-red-500"> *</span>
+                  </label>
                   <select
                     value={product}
                     onChange={(e) => setProduct(e.target.value)}
@@ -384,6 +397,7 @@ export default function NovoChamadoSemCadastroPage() {
                     <option value="1">Leitor RFID</option>
                     <option value="4">Mão Amiga</option>
                     <option value="12">NC-150</option>
+                    <option value="13">Rotograma</option>
                     <option value="6">Sensor de Fadiga - SF04A</option>
                     <option value="9">Sensor de Temperatura</option>
                     <option value="8">SW101</option>
@@ -392,7 +406,9 @@ export default function NovoChamadoSemCadastroPage() {
                     <option value="11">Outro</option>
                   </select>
 
-                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">Solicitação<span className='text-red-500'> *</span></label>
+                  <label className="text-sm font-semibold text-gray-600 justify mb-1 mt-1">
+                    Solicitação<span className="text-red-500"> *</span>
+                  </label>
                   <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -402,16 +418,22 @@ export default function NovoChamadoSemCadastroPage() {
                   />
 
                   <div className="flex gap-3 text-gray-600">
-                    <button
-                      onClick={() => router.back()}
-                      className="px-4 py-2 border rounded"
-                    >
+                    <button onClick={() => router.back()} className="px-4 py-2 border rounded">
                       Cancelar
                     </button>
 
                     <button
-                      type='submit'
-                      disabled={loading || !product || !description || !nome || !email || !telefone || !empresa || !empresaValida}
+                      type="submit"
+                      disabled={
+                        loading ||
+                        !product ||
+                        !description ||
+                        !nome ||
+                        !email ||
+                        !telefone ||
+                        !empresa ||
+                        !empresaValida
+                      }
                       className="px-4 py-2 bg-green-600 text-white rounded disabled:opacity-50"
                     >
                       {loading ? 'Abrindo...' : 'Abrir chamado'}
@@ -423,7 +445,7 @@ export default function NovoChamadoSemCadastroPage() {
           </div>
         </div>
       </div>
-    </div> 
+    </div>
   );
 }
 export function Info({ label, value }: { label: string; value: string }) {

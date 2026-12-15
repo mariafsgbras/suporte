@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useSession, signOut } from 'next-auth/react';
 import {
   MdExitToApp,
   MdMenu,
@@ -14,7 +14,7 @@ import {
   MdPerson,
   MdAssessment,
   MdSyncLock,
-  MdLocationCity
+  MdLocationCity,
 } from 'react-icons/md';
 import { hasPermission } from '@/config/permissions';
 import { UserRole } from '@/types/role';
@@ -41,9 +41,9 @@ export function Sidebar() {
   const role = session.user.role.toLowerCase() as UserRole;
 
   const initials = session.user.name
-    ?.split(" ")
-    .map(n => n[0])
-    .join("")
+    ?.split(' ')
+    .map((n) => n[0])
+    .join('')
     .slice(0, 2);
 
   return (
@@ -56,11 +56,7 @@ export function Sidebar() {
       `}
     >
       <div className="h-14 flex items-center justify-between px-3 border-b shrink-0">
-        {!collapsed && (
-          <span className="font-semibold text-green-700">
-            Menu
-          </span>
-        )}
+        {!collapsed && <span className="font-semibold text-green-700">Menu</span>}
 
         <button
           onClick={() => setCollapsed(!collapsed)}
@@ -81,9 +77,7 @@ export function Sidebar() {
             <span className="mt-2 font-semibold text-green-700 text-sm text-center">
               {session.user.name}
             </span>
-            <span className="text-xs text-gray-500 text-center">
-              {session.user.empresa_nome}
-            </span>
+            <span className="text-xs text-gray-500 text-center">{session.user.empresa_nome}</span>
           </>
         )}
         <button
@@ -111,70 +105,68 @@ export function Sidebar() {
           <MdExitToApp size={18} />
           {!collapsed && 'Sair'}
         </button>
-        <p className='text-sm text-gray-300 mt-3'>
-          Versão 1.2.2
-        </p>
+        <p className="text-sm text-gray-300 mt-3">Versão 1.2.3</p>
       </div>
 
       <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
-        {hasPermission(role, "novoChamado") &&
+        {hasPermission(role, 'novoChamado') && (
           <MenuItem
             href="/chamados/novo"
             label="Novo Chamado"
             icon={<MdAdd size={20} />}
             collapsed={collapsed}
           />
-        }
-        
-        {hasPermission(role, "chamados") && 
+        )}
+
+        {hasPermission(role, 'chamados') && (
           <MenuItem
             href="/chamados"
             label="Chamados"
             icon={<MdConfirmationNumber size={20} />}
             collapsed={collapsed}
           />
-        }
-        
-        {hasPermission(role, "dashboard") && 
+        )}
+
+        {hasPermission(role, 'dashboard') && (
           <MenuItem
             href="/dashboards"
             label="Dashboards"
             icon={<MdDashboard size={20} />}
             collapsed={collapsed}
           />
-        }
-        {hasPermission(role, "relatorios") && 
+        )}
+        {hasPermission(role, 'relatorios') && (
           <MenuItem
             href="/relatorios"
             label="Relatórios"
             icon={<MdAssessment size={20} />}
             collapsed={collapsed}
           />
-        }
-        {hasPermission(role, "usuarios") && 
+        )}
+        {hasPermission(role, 'usuarios') && (
           <MenuItem
             href="/usuarios"
             label="Usuários Cadastrados"
             icon={<MdPerson size={20} />}
             collapsed={collapsed}
           />
-        }
-        {hasPermission(role, "empresas") && 
+        )}
+        {hasPermission(role, 'empresas') && (
           <MenuItem
             href="/empresas"
             label="Empresas Cadastradas"
             icon={<MdLocationCity size={20} />}
             collapsed={collapsed}
           />
-        }
-        {hasPermission(role, "wiki") && 
+        )}
+        {hasPermission(role, 'wiki') && (
           <MenuItem
             href="/wiki"
             label="Wiki SGBras"
             icon={<MdMenuBook size={20} />}
             collapsed={collapsed}
           />
-        }
+        )}
       </nav>
     </aside>
   );
@@ -201,11 +193,7 @@ function MenuItem({
       className={`
         flex items-center gap-3 px-3 py-2 rounded text-sm
         transition-colors
-        ${
-          isActive
-            ? 'bg-[#3f7a49] text-white font-semibold'
-            : 'text-gray-700 hover:bg-gray-100'
-        }
+        ${isActive ? 'bg-[#3f7a49] text-white font-semibold' : 'text-gray-700 hover:bg-gray-100'}
       `}
     >
       {icon}

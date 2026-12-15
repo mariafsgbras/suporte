@@ -3,16 +3,16 @@
 import { useEffect, useState } from 'react';
 import { Layout } from '@/components/Layout';
 import { useParams, useSearchParams } from 'next/navigation';
-import{ useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { MdArrowBack, MdContentCopy } from 'react-icons/md';
-import { useSession } from "next-auth/react";
+import { useSession } from 'next-auth/react';
 import { TicketActions } from '@/components/TicketActions';
 import { Toast } from '@/components/Toast';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import { WarningModal } from '@/components/WarningModal';
 import { MdPriorityHigh } from 'react-icons/md';
 import { CancelModal } from '@/components/CancelModal';
-import { MdWarningAmber, MdWhatsapp } from "react-icons/md";
+import { MdWarningAmber, MdWhatsapp } from 'react-icons/md';
 
 type TicketStatus = 'open' | 'in_progress' | 'closed' | 'cancelled';
 
@@ -61,9 +61,7 @@ function buildWhatsappLink(ticket: Ticket): string | null {
     : `Olá! ${apresentacao}`;
 
   const descricao =
-    ticket.description.length > 500
-      ? ticket.description.slice(0, 500) + '...'
-      : ticket.description;
+    ticket.description.length > 500 ? ticket.description.slice(0, 500) + '...' : ticket.description;
 
   const text =
     `${saudacao}\n` +
@@ -77,7 +75,7 @@ function buildWhatsappLink(ticket: Ticket): string | null {
 
 export default function ChamadoPage() {
   const { data: session } = useSession();
-  const isCliente = session?.user.role === "cliente";
+  const isCliente = session?.user.role === 'cliente';
   const hasActions = !isCliente;
 
   const router = useRouter();
@@ -104,7 +102,7 @@ export default function ChamadoPage() {
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentText, setCommentText] = useState('');
   const [showWarningModal, setShowWarningModal] = useState(false);
-  
+
   const [showCloseModal, setShowCloseModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showToast, setShowToast] = useState(false);
@@ -114,7 +112,7 @@ export default function ChamadoPage() {
   const [showTypeMessage, setShowTypeMessage] = useState(false);
 
   const temPrioridade = ticket?.prioridade === '1';
-  const emAtendimento = ticket?.status === "in_progress";
+  const emAtendimento = ticket?.status === 'in_progress';
 
   useEffect(() => {
     if (!id) return;
@@ -129,7 +127,6 @@ export default function ChamadoPage() {
 
         const data = await res.json();
         setTicket(data);
-
       } catch (err) {
         setError('Não foi possível carregar o chamado');
       } finally {
@@ -152,7 +149,7 @@ export default function ChamadoPage() {
     if (ticket) {
       setType(ticket.classificacao_id ? String(ticket.classificacao_id) : '');
     }
-  },[ticket]);
+  }, [ticket]);
 
   useEffect(() => {
     if (ticket) {
@@ -182,19 +179,18 @@ export default function ChamadoPage() {
     );
   }
 
-  const canWhatsapp =
-    session?.user.role === 'admin' || session?.user.role === 'atendente';
+  const canWhatsapp = session?.user.role === 'admin' || session?.user.role === 'atendente';
   const whatsappLink = canWhatsapp ? buildWhatsappLink(ticket) : null;
 
-  async function handleAssume(){
+  async function handleAssume() {
     if (!session || isCliente) return;
 
-    if(!type) {
+    if (!type) {
       setShowTypeMessage(true);
       return;
     }
 
-    try{
+    try {
       setAssuming(true);
       const res = await fetch(`/api/chamados/${id}/assumir`, {
         method: 'POST',
@@ -206,16 +202,16 @@ export default function ChamadoPage() {
         }),
       });
 
-      if(!res.ok){
+      if (!res.ok) {
         throw new Error();
       }
 
       const updated = await res.json();
       setTicket(updated);
       setType(String(updated.classificacao_id ?? type));
-    }catch {
-      alert('Erro ao assumir o chamado')
-    }finally {
+    } catch {
+      alert('Erro ao assumir o chamado');
+    } finally {
       setAssuming(false);
     }
   }
@@ -252,12 +248,12 @@ export default function ChamadoPage() {
 
   async function handleConfirmClose() {
     if (!session || isCliente) return;
-    if(comments.length === 0) {
+    if (comments.length === 0) {
       setShowWarningModal(true);
       setShowCloseModal(false);
       return;
     }
-    if(!ticket?.atendimento_tipo) {
+    if (!ticket?.atendimento_tipo) {
       setShowCloseModal(false);
       setShowTypeMessage(true);
       return;
@@ -329,17 +325,17 @@ export default function ChamadoPage() {
         body: JSON.stringify({
           ...(novoResponsavel && { responsavel_id: Number(novoResponsavel) }),
           ...(type && { classificacao_id: Number(type) }),
-          ...(novoProduto && { produto_id: Number(novoProduto) })
+          ...(novoProduto && { produto_id: Number(novoProduto) }),
         }),
       });
 
       if (!res.ok) throw new Error();
 
       const updated = await res.json();
-      console.log("TYPE:", type);
-      console.log("CLASSIFICACAO:", updated.classificacao_id);
+      console.log('TYPE:', type);
+      console.log('CLASSIFICACAO:', updated.classificacao_id);
       console.log(updated.classificacao_id);
-      console.log("PRODUTO:", updated.produto_id);
+      console.log('PRODUTO:', updated.produto_id);
       setTicket(updated);
       setEditing(false);
       setEditToast(true);
@@ -383,32 +379,33 @@ export default function ChamadoPage() {
               }}
               className="flex items-center gap-1 text-gray-600 hover:bg-green-50 hover:text-green-700 transition-colors"
             >
-              <MdArrowBack size={18} className="text-gray-600 hover:bg-[#3f7a49] hover:text-white rounded" />
+              <MdArrowBack
+                size={18}
+                className="text-gray-600 hover:bg-[#3f7a49] hover:text-white rounded"
+              />
             </button>
-            <h1 className="text-xl font-semibold text-gray-400">
-              Chamado {ticket.id}
-            </h1>
+            <h1 className="text-xl font-semibold text-gray-400">Chamado {ticket.id}</h1>
             <StatusBadge status={ticket.status} />
             <button
               onClick={handleCopyInfo}
-              className='p-1 rounded hover:bg-gray-200 transition text-gray-300'
+              className="p-1 rounded hover:bg-gray-200 transition text-gray-300"
               title="Copiar informações"
             >
               <MdContentCopy size={18} />
             </button>
             {temPrioridade && (
-              <div 
+              <div
                 className="ml-2 flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-white font-semibold text-sm"
-                title="Chamado prioritário" 
+                title="Chamado prioritário"
               >
                 <MdWarningAmber className="text-lg flex-shrink-0" />
                 <span>Hot-line</span>
               </div>
             )}
           </div>
-          
+
           {hasActions && (
-            <TicketActions 
+            <TicketActions
               status={ticket.status}
               onAssume={handleAssume}
               onClose={handleRequestClose}
@@ -421,7 +418,7 @@ export default function ChamadoPage() {
               onCancel={handleCancel}
               onCancelOrder={handleCancelOrderMessage}
               cancelling={cancelling}
-            />  
+            />
           )}
         </div>
 
@@ -433,11 +430,9 @@ export default function ChamadoPage() {
           <Info label="Solicitante" value={ticket.requester} />
           <Info label="Data de Fechamento" value={formatDateTime(ticket.closed_at ?? '-')} />
           <Info label="Email" value={ticket.requester_email} />
-          {!editing && (
-            <Info label="Responsável" value={ticket.responsible ?? '-'} /> 
-          )}
+          {!editing && <Info label="Responsável" value={ticket.responsible ?? '-'} />}
           {editing && (
-            <div>  
+            <div>
               <h3 className="text-sm text-gray-500">Responsável</h3>
               <select
                 value={novoResponsavel}
@@ -446,13 +441,12 @@ export default function ChamadoPage() {
               >
                 <option value="">Selecione</option>
                 <option value="5">Arthur Santos</option>
-                <option value="6">João Pedro Alves</option>
+                <option value="264">Gustavo Anjos</option>
                 <option value="3">João Pedro Morais</option>
                 <option value="1">Maria Fernanda Rabelo</option>
                 <option value="2">Matheus Campos</option>
               </select>
-
-            </div>  
+            </div>
           )}
           <div>
             <span className="text-sm text-gray-500">Telefone</span>
@@ -495,6 +489,7 @@ export default function ChamadoPage() {
                 <option value="1">Leitor RFID</option>
                 <option value="4">Mão Amiga</option>
                 <option value="12">NC-150</option>
+                <option value="13">Rotograma</option>
                 <option value="6">Sensor de Fadiga - SF04A</option>
                 <option value="9">Sensor de Temperatura</option>
                 <option value="8">SW101</option>
@@ -507,20 +502,21 @@ export default function ChamadoPage() {
           <h3 className="font-semibold mb-2 text-gray-700">Solicitação</h3>
           <p
             className="text-gray-700 text-sm pb-4 whitespace-pre-wrap"
-            style={{ overflowWrap: "anywhere" }}
+            style={{ overflowWrap: 'anywhere' }}
           >
             {ticket.description}
           </p>
           {ticket.status === 'cancelled' && (
             <div>
-              <h3 className='font-semibold mb-2 text-gray-700'>Motivo do Cancelamento</h3>
-              <p className='text-gray-700 text-sm pb-4'>{ticket.motivo_cancelamento ?? '-'}</p>
+              <h3 className="font-semibold mb-2 text-gray-700">Motivo do Cancelamento</h3>
+              <p className="text-gray-700 text-sm pb-4">{ticket.motivo_cancelamento ?? '-'}</p>
             </div>
           )}
           {hasActions && ticket.status === 'open' && (
-            <div>  
-              <h3 className="font-semibold mb-2 text-gray-700">Tipo de Atendimento
-                <span className='text-red-500'> *</span>
+            <div>
+              <h3 className="font-semibold mb-2 text-gray-700">
+                Tipo de Atendimento
+                <span className="text-red-500"> *</span>
               </h3>
               <select
                 value={type}
@@ -529,9 +525,9 @@ export default function ChamadoPage() {
               >
                 <option value="">Selecione</option>
                 <option value="1">Configuração</option>
-                <option value="7">Dúvida</option> 
+                <option value="7">Dúvida</option>
                 <option value="2">Erro Operacional</option>
-                <option value="8">Erro Hardware</option> 
+                <option value="8">Erro Hardware</option>
                 <option value="10">Integração</option>
                 <option value="11">Manutenção</option>
                 <option value="12">Rede CAN</option>
@@ -539,18 +535,17 @@ export default function ChamadoPage() {
                 <option value="9">Script - Alteração</option>
                 <option value="3">Telemetria</option>
                 <option value="5">Treinamento</option>
-                
               </select>
-            </div>  
+            </div>
           )}
           {hasActions && ticket.status !== 'open' && !editing && (
-            <div>  
-              <h3 className="font-semibold mb-2 text-gray-700">Tipo de Atendimento</h3> 
+            <div>
+              <h3 className="font-semibold mb-2 text-gray-700">Tipo de Atendimento</h3>
               <p className="text-gray-700 text-sm pb-1">{ticket.atendimento_tipo ?? '-'}</p>
-            </div>  
-          )} 
+            </div>
+          )}
           {hasActions && editing && ticket.status == 'in_progress' && (
-            <div>  
+            <div>
               <h3 className="font-semibold mb-2 text-gray-700">Tipo de Atendimento</h3>
               <select
                 value={type}
@@ -559,9 +554,9 @@ export default function ChamadoPage() {
               >
                 <option value="">Selecione</option>
                 <option value="1">Configuração</option>
-                <option value="7">Dúvida</option> 
+                <option value="7">Dúvida</option>
                 <option value="2">Erro Operacional</option>
-                <option value="8">Erro Hardware</option> 
+                <option value="8">Erro Hardware</option>
                 <option value="10">Integração</option>
                 <option value="11">Manutenção</option>
                 <option value="12">Rede CAN</option>
@@ -570,29 +565,27 @@ export default function ChamadoPage() {
                 <option value="3">Telemetria</option>
                 <option value="5">Treinamento</option>
               </select>
-            </div>  
+            </div>
           )}
-        </div>    
+        </div>
 
         {hasActions && (
           <div className="bg-white p-4 rounded border">
             <div className="flex itens-center justify-between">
               <h3 className="font-semibold mb-2 text-gray-700">Comentários</h3>
-            
+
               {!['closed', 'cancelled'].includes(ticket.status) && hasActions && (
-                <button 
+                <button
                   onClick={() => setShowCommentBox(true)}
                   className="bg-green-600 mt-3 text-sm text-white-700 font-medium rounded px-3 py-1"
-                  >
-                    Novo comentário
+                >
+                  Novo comentário
                 </button>
               )}
             </div>
-            
+
             {comments.length === 0 ? (
-              <p className="text-sm text-gray-500 pt-4">
-                Nenhum comentário.
-              </p>
+              <p className="text-sm text-gray-500 pt-4">Nenhum comentário.</p>
             ) : (
               <div className="space-y-3">
                 {comments.map((c) => (
@@ -602,12 +595,10 @@ export default function ChamadoPage() {
                       <span className="text-gray-400 text-sm flex">
                         {formatDateTime(c.created_at)}
                         <p>: </p>
-                        
                       </span>
                     </div>
                     <p className="text-gray-600 ">{c.mensagem}</p>
                   </div>
-                  
                 ))}
               </div>
             )}
@@ -652,47 +643,35 @@ export default function ChamadoPage() {
         onCancel={() => setShowCloseModal(false)}
       />
 
-      <Toast
-        show={showToast}
-        message={`O chamado ${ticket.id} foi encerrado com sucesso.`}
-      />
+      <Toast show={showToast} message={`O chamado ${ticket.id} foi encerrado com sucesso.`} />
 
       <CancelModal
         open={showCancelModal}
         title={`Cancelar chamado ${ticket.id}`}
-        loading={cancelling}        
+        loading={cancelling}
         onConfirm={handleCancelOrder}
         onCancel={() => setShowCancelModal(false)}
       />
 
-      <Toast
-        show={cancelToast}
-        message={`O chamado ${ticket.id} foi cancelado.`}
-      />
+      <Toast show={cancelToast} message={`O chamado ${ticket.id} foi cancelado.`} />
 
       <WarningModal
         open={showWarningModal}
         title="Aviso"
         message={'É necessário adicionar pelo menos um comentário para encerrar o chamado.'}
-        okText='Ok'
+        okText="Ok"
         onOk={() => setShowWarningModal(false)}
       />
 
-      <Toast
-        show={editToast}
-        message={`Alterações salvas com sucesso!`}
-      />
+      <Toast show={editToast} message={`Alterações salvas com sucesso!`} />
 
-      <Toast
-        show={copyToast}
-        message={`Informações copiadas!`}
-      />
+      <Toast show={copyToast} message={`Informações copiadas!`} />
 
       <WarningModal
         open={showTypeMessage}
         title="Aviso"
         message={'Informe o tipo de atendimento.'}
-        okText='Ok'
+        okText="Ok"
         onOk={() => setShowTypeMessage(false)}
       />
     </Layout>
@@ -704,22 +683,18 @@ export function StatusBadge({ status }: { status: TicketStatus }) {
     open: 'border-red-500 text-red-600',
     in_progress: 'border-yellow-500 text-yellow-600',
     closed: 'border-green-500 text-green-600',
-    cancelled: 'border-gray-500 text-gray-600'
+    cancelled: 'border-gray-500 text-gray-600',
   };
 
   const label = {
     open: 'Aberto',
     in_progress: 'Em andamento',
     closed: 'Fechado',
-    cancelled: 'Cancelado'
+    cancelled: 'Cancelado',
   };
 
   return (
-    <span
-      className={`px-3 py-1 border rounded text-sm ${styles[status]}`}
-    >
-      {label[status]}
-    </span>
+    <span className={`px-3 py-1 border rounded text-sm ${styles[status]}`}>{label[status]}</span>
   );
 }
 
