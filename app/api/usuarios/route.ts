@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { hasPermission } from '@/config/permissions';
+import { mensagemPerfilNaoPermitido, perfilPermitidoParaCnpj } from '@/lib/perfilInterno';
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -128,11 +129,17 @@ export async function POST(req: NextRequest) {
     }
 
     const [empresas]: any = await db.query(
-      'SELECT id FROM empresas WHERE id = ? LIMIT 1',
+      'SELECT id, cnpj FROM empresas WHERE id = ? LIMIT 1',
       [empresaId]
     );
     if (empresas.length === 0) {
       return NextResponse.json({ message: 'Empresa não encontrada' }, { status: 400 });
+    }
+    if (!perfilPermitidoParaCnpj(role, empresas[0].cnpj)) {
+      return NextResponse.json(
+        { message: mensagemPerfilNaoPermitido(empresas[0].cnpj) },
+        { status: 400 }
+      );
     }
 
     // O login é feito só pelo email, então ele não pode se repetir entre empresas.

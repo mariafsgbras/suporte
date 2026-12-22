@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import { IMaskInput } from 'react-imask';
+import { mensagemPerfilNaoPermitido, perfilPermitidoParaCnpj } from '@/lib/perfilInterno';
 
 type Perfil = 'admin' | 'atendente' | 'cliente';
 
@@ -92,6 +93,10 @@ export function NewUserModal({
         }
 
         setEmpresa(data.empresa);
+        // SGBras só tem admin/atendente; as outras empresas só têm clientes.
+        setPerfil((atual) =>
+          atual && !perfilPermitidoParaCnpj(atual, data.empresa.cnpj) ? '' : atual
+        );
       } catch {
         if (!cancelado) setErroEmpresa('Erro ao buscar empresa');
       } finally {
@@ -105,6 +110,9 @@ export function NewUserModal({
       cancelado = true;
     };
   }, [cnpj]);
+
+  // Enquanto a empresa não é conhecida, deixa escolher; a regra vale quando ela é localizada.
+  const perfilLiberado = (p: Perfil) => !empresa || perfilPermitidoParaCnpj(p, empresa.cnpj);
 
   const podeCriar = !!nome.trim() && !!email.trim() && !!password && !!empresa && !!perfil;
 
@@ -222,10 +230,19 @@ export function NewUserModal({
           required
         >
           <option value="">Selecione o perfil do usuário</option>
-          <option value="admin">Administrador</option>
-          <option value="atendente">Atendente</option>
-          <option value="cliente">Cliente</option>
+          <option value="admin" disabled={!perfilLiberado('admin')}>
+            Administrador
+          </option>
+          <option value="atendente" disabled={!perfilLiberado('atendente')}>
+            Atendente
+          </option>
+          <option value="cliente" disabled={!perfilLiberado('cliente')}>
+            Cliente
+          </option>
         </select>
+        {empresa && (
+          <p className="text-xs text-gray-500 mt-1">{mensagemPerfilNaoPermitido(empresa.cnpj)}</p>
+        )}
 
         {error && <p className="text-red-500 text-sm mt-3">{error}</p>}
 

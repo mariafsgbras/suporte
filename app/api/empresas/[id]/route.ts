@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getServerSession } from "next-auth";
 import { authOptions } from '@/lib/auth';
+import { isCnpjInterno, MENSAGEM_CNPJ_INTERNO_ALTERAR } from '@/lib/perfilInterno';
 
 export async function GET(
   req: Request,
@@ -91,6 +92,25 @@ export async function PUT(
   }
 
   try {
+    // O CNPJ da SGBras define quem pode ser admin/atendente: ele não pode mudar
+    // nem ser colocado em outra empresa. A tela sempre envia o CNPJ, então só
+    // bloqueia quando ele realmente muda.
+    if (typeof cnpj !== "undefined") {
+      const [atuais]: any = await db.query(
+        `SELECT cnpj FROM empresas WHERE id = ? LIMIT 1`,
+        [empresaId]
+      );
+      const cnpjAtual = atuais[0]?.cnpj ?? '';
+      const digitos = (valor: string | null | undefined) => (valor ?? '').replace(/\D/g, '');
+
+      if (
+        digitos(cnpj) !== digitos(cnpjAtual) &&
+        (isCnpjInterno(cnpjAtual) || isCnpjInterno(cnpj))
+      ) {
+        return NextResponse.json({ message: MENSAGEM_CNPJ_INTERNO_ALTERAR }, { status: 400 });
+      }
+    }
+
     if (typeof name !== "undefined") {
 
       await db.query(

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { isEmpresaBloqueada, MENSAGEM_CNPJ_BLOQUEADO } from '@/lib/cadastroBloqueio';
+import { isCnpjInterno } from '@/lib/perfilInterno';
 
 export async function POST(req: Request) {
   try {
@@ -14,7 +15,13 @@ export async function POST(req: Request) {
       );
     }
 
-    if (await isEmpresaBloqueada(empresa_id)) {
+    const [[empresa]]: any = await db.query(
+      'SELECT cnpj FROM empresas WHERE id = ? LIMIT 1',
+      [empresa_id]
+    );
+
+    // O cadastro público cria clientes, que não podem pertencer à SGBras.
+    if (isCnpjInterno(empresa?.cnpj) || (await isEmpresaBloqueada(empresa_id))) {
       return NextResponse.json(
         { message: MENSAGEM_CNPJ_BLOQUEADO },
         { status: 403 }

@@ -142,13 +142,16 @@ export default function EmpresaPage() {
         body: JSON.stringify({ name, cnpj, prioridade, data_inicio_prioridade: dataInicio, data_fim_prioridade: dataFim }),
       });
 
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.message);
+      }
 
       await fetchEmpresa();
       setEditing(false);
       toast.success('Alterações salvas com sucesso!')
-    } catch {
-      toast.error('Erro ao salvar alterações');
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || 'Erro ao salvar alterações');
     }finally {
       setSaving(false);
     }

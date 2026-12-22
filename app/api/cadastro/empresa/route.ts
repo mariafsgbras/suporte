@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { isCnpjBloqueado, MENSAGEM_CNPJ_BLOQUEADO } from '@/lib/cadastroBloqueio';
+import { isCnpjInterno } from '@/lib/perfilInterno';
 
 export async function GET(req: Request) {
   try {
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
       );
     }
 
-    if (!id && isCnpjBloqueado(cnpj)) {
+    if (!id && (isCnpjBloqueado(cnpj) || isCnpjInterno(cnpj))) {
       return NextResponse.json(
         { message: MENSAGEM_CNPJ_BLOQUEADO },
         { status: 403 }
@@ -66,7 +67,8 @@ export async function POST(req: Request){
     try{
         const { nome, cnpj } = await req.json();
 
-        if (isCnpjBloqueado(cnpj)) {
+        // O CNPJ da SGBras nunca pode ser usado para criar outra empresa.
+        if (isCnpjBloqueado(cnpj) || isCnpjInterno(cnpj)) {
           return NextResponse.json(
             { message: MENSAGEM_CNPJ_BLOQUEADO },
             { status: 403 }
