@@ -56,9 +56,12 @@ export async function GET(
     JOIN produtos p ON p.id = c.produto_id
     LEFT JOIN classificacao t ON t.id = c.classificacao_id
     WHERE c.id = ?
+    ${session.user.role === 'cliente' ? 'AND c.empresa_id = ?' : ''}
     LIMIT 1
     `,
-    [chamadoId]
+    session.user.role === 'cliente'
+      ? [chamadoId, session.user.empresa_id]
+      : [chamadoId]
   );
 
   if (!rows.length) {

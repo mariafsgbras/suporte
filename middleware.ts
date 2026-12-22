@@ -1,5 +1,6 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
+import { sessaoExpirada } from '@/lib/sessao';
 
 const RESTRITAS = [
   '/empresas',
@@ -27,7 +28,7 @@ export default withAuth(
       return NextResponse.redirect(new URL('/', req.url));
     }
   },
-  { callbacks: { authorized: ({ token }) => !!token } }
+  { callbacks: { authorized: ({ token }) => !!token && !sessaoExpirada(token.loginAt) } }
 );
 
 export const config = {

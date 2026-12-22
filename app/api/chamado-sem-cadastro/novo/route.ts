@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { isEmpresaBloqueada, MENSAGEM_CNPJ_BLOQUEADO } from '@/lib/cadastroBloqueio';
 
 export async function POST(req: Request) {
   try {
@@ -16,6 +17,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { message: 'Dados obrigatórios não informados' },
         { status: 400 }
+      );
+    }
+
+    if (await isEmpresaBloqueada(empresa_id)) {
+      return NextResponse.json(
+        { message: MENSAGEM_CNPJ_BLOQUEADO },
+        { status: 403 }
       );
     }
 

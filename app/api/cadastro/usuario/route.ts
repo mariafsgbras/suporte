@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import bcrypt from 'bcryptjs';
+import { isEmpresaBloqueada, MENSAGEM_CNPJ_BLOQUEADO } from '@/lib/cadastroBloqueio';
 
 export async function POST(req: Request) {
   try {
@@ -13,10 +14,15 @@ export async function POST(req: Request) {
       );
     }
 
+    if (await isEmpresaBloqueada(empresa_id)) {
+      return NextResponse.json(
+        { message: MENSAGEM_CNPJ_BLOQUEADO },
+        { status: 403 }
+      );
+    }
+
     console.log('info:', empresa_id, nome, email, telefone);
-    console.log('senha:', senha);
     const senha_hash = await bcrypt.hash(senha, 10);
-    console.log('senha hash:', senha_hash);
 
     const [existing]: any = await db.query(
       `

@@ -7,9 +7,11 @@ export const ROLE_PERMISSIONS = {
     novoChamado: true,
     wiki: true,
     usuarios: true,
+    criarUsuario: true,
     empresas: true,
     dashboard: true,
     relatorios: true,
+    avisos: true,
   },
   atendente: {
     chamados: true,
@@ -17,9 +19,11 @@ export const ROLE_PERMISSIONS = {
     novoChamado: true,
     wiki: true,
     usuarios: true,
+    criarUsuario: false,
     empresas: true,
     dashboard: true,
     relatorios: true,
+    avisos: false,
   },
   cliente: {
     chamados: true,
@@ -27,9 +31,11 @@ export const ROLE_PERMISSIONS = {
     novoChamado: true,
     wiki: true,
     usuarios: false,
+    criarUsuario: false,
     empresas: false,
     dashboard: false,
     relatorios: false,
+    avisos: false,
   },
 } as const;
 

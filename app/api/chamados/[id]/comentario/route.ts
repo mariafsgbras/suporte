@@ -53,8 +53,29 @@ export async function GET(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const session = await getServerSession(authOptions);
+
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: 'Não autenticado' }, { status: 401 });
+  }
+
   const { id } = await context.params;
   const chamadoId = Number(id);
+
+  if (Number.isNaN(chamadoId)) {
+    return NextResponse.json({ message: 'ID inválido' }, { status: 400 });
+  }
+
+  if (session.user.role === 'cliente') {
+    const [chamado]: any = await db.query(
+      'SELECT id FROM chamados WHERE id = ? AND empresa_id = ? LIMIT 1',
+      [chamadoId, session.user.empresa_id]
+    );
+
+    if (!chamado.length) {
+      return NextResponse.json({ message: 'Chamado não encontrado' }, { status: 404 });
+    }
+  }
 
   const [rows]: any = await db.query(
     `

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { isCnpjBloqueado, MENSAGEM_CNPJ_BLOQUEADO } from '@/lib/cadastroBloqueio';
 
 export async function GET(req: Request) {
   try {
@@ -12,6 +13,13 @@ export async function GET(req: Request) {
       return NextResponse.json(
         { message: 'CNPJ ou ID não informado' },
         { status: 400 }
+      );
+    }
+
+    if (!id && isCnpjBloqueado(cnpj)) {
+      return NextResponse.json(
+        { message: MENSAGEM_CNPJ_BLOQUEADO },
+        { status: 403 }
       );
     }
 
@@ -57,6 +65,13 @@ export async function GET(req: Request) {
 export async function POST(req: Request){
     try{
         const { nome, cnpj } = await req.json();
+
+        if (isCnpjBloqueado(cnpj)) {
+          return NextResponse.json(
+            { message: MENSAGEM_CNPJ_BLOQUEADO },
+            { status: 403 }
+          );
+        }
 
         const [result]: any = await db.query(
              `

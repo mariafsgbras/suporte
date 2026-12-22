@@ -62,9 +62,15 @@ export default function ChamadosPage() {
     });
 
     const res = await fetch(`/api/chamados?${params}`);
+    if (!res.ok) {
+      // 401 é tratado pelo SessaoGuard (volta para o login).
+      setLoading(false);
+      return;
+    }
+
     const result = await res.json();
 
-    const mappedTickets: Ticket[] = result.data.map((item: any) => ({
+    const mappedTickets: Ticket[] = (result.data ?? []).map((item: any) => ({
       id: item.id,
       product: item.produto,
       requester: item.solicitante,

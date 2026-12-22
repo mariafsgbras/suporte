@@ -1,5 +1,6 @@
 import { Topbar } from "./Topbar";
 import { Sidebar } from "./Sidebar";
+import { NoticeModal } from "./NoticeModal";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           © {new Date().getFullYear()} SGBras. Todos os direitos reservados.
         </p>
       </footer>
+      <NoticeModal />
     </div>
   );
 }

@@ -25,6 +25,8 @@ export default function LoginPage() {
     if (result?.error) {
       setError("Usuário ou senha inválidos");
     } else {
+      // Novo login: os avisos vigentes voltam a ser exibidos (exceto os dispensados)
+      sessionStorage.removeItem('avisos-exibidos');
       router.push("/chamados");
     }
   }

@@ -15,6 +15,7 @@ import {
   MdAssessment,
   MdSyncLock,
   MdLocationCity,
+  MdCampaign,
 } from 'react-icons/md';
 import { hasPermission } from '@/config/permissions';
 import { UserRole } from '@/types/role';
@@ -93,6 +94,7 @@ export function Sidebar() {
         </button>
         <button
           onClick={async () => {
+            sessionStorage.removeItem('avisos-exibidos');
             await signOut({ redirect: false });
             router.push('/login');
           }}
@@ -156,6 +158,14 @@ export function Sidebar() {
             href="/empresas"
             label="Empresas Cadastradas"
             icon={<MdLocationCity size={20} />}
+            collapsed={collapsed}
+          />
+        )}
+        {hasPermission(role, 'avisos') && (
+          <MenuItem
+            href="/avisos"
+            label="Avisos"
+            icon={<MdCampaign size={20} />}
             collapsed={collapsed}
           />
         )}
